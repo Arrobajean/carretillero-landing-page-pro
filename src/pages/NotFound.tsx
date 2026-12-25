@@ -1,32 +1,18 @@
-import { useLocation } from "react-router-dom";
-import { useEffect } from "react";
-import { Button, Typography } from "@mui/material";
+import { Link } from "react-router-dom";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
-const NotFound = () => {
-  const location = useLocation();
-
-  useEffect(() => {
-    console.error(
-      "404 Error: User attempted to access non-existent route:",
-      location.pathname
-    );
-  }, [location.pathname]);
+export default function NotFound({ title = "Esta página no existe" }: { title?: string }) {
+  usePageTitle(`${title} · TuCarretillero`);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="text-center px-4">
-        <Typography variant="h1" component="h1" sx={{ mb: 2 }}>
-          404
-        </Typography>
-        <Typography color="text.secondary" sx={{ fontSize: "1.25rem", mb: 4 }}>
-          Esta página no existe. El enlace puede estar roto o la página se ha movido.
-        </Typography>
-        <Button href="/" variant="contained" size="large">
-          Volver al inicio
-        </Button>
-      </div>
+    <div className="wrap flex min-h-[70svh] flex-col items-start justify-center py-20">
+      <h1 className="title">{title}</h1>
+      <p className="mt-5 max-w-[46ch] text-lg leading-relaxed text-soft">
+        Puede que el enlace sea antiguo o esté mal escrito. Los cursos siguen en su sitio.
+      </p>
+      <Link to="/cursos" className="btn btn-ink mt-8">
+        Ver todos los cursos
+      </Link>
     </div>
   );
-};
-
-export default NotFound;
+}

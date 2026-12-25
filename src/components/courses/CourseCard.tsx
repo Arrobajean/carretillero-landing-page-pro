@@ -1,196 +1,52 @@
-import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import {
-  Box,
-  Button,
-  Card,
-  CardActionArea,
-  Chip,
-  Rating,
-  Skeleton,
-  Stack,
-  Typography,
-} from '@mui/material';
-import Forklift from "@mui/icons-material/Forklift";
-import LocalOffer from "@mui/icons-material/LocalOffer";
-import Place from "@mui/icons-material/Place";
-import { Course } from '@/data/courses';
-import { useImageReady } from '@/hooks/useImageReady';
+import { Link } from "react-router-dom";
+import { BadgeCheck, Clock, MapPin } from "lucide-react";
+import { sites } from "@/data/company";
+import type { Course } from "@/data/courses";
 
-interface CourseCardProps {
-  course: Course;
-  compact?: boolean; // narrower card centered in its column, used in the home grid
-}
-
-const CourseCard = ({ course, compact = false }: CourseCardProps) => {
-  const isImageReady = useImageReady(course.image);
-  const rating = course.rating || 4.8;
-
-  // Helper function to get appropriate badge text based on course type and mode
-  const getBadgeText = () => {
-    if (course.type === 'equipment') return 'Equipos incluidos';
-    if (course.mode && course.mode.includes('Online')) return 'Online + Presencial';
-    if (course.type === 'pack') return 'Pack completo';
-    return 'Certificación incluida';
-  };
+export default function CourseCard({ course }: { course: Course }) {
+  const { slug, title, summary, price, mode, duration, certificates, focus } = course;
+  const facts = [
+    { icon: Clock, text: `${mode}, ${duration}` },
+    { icon: MapPin, text: course.sites.length === sites.length ? "En todas las sedes" : course.sites.join(", ") },
+    {
+      icon: BadgeCheck,
+      text: certificates.length === 1 ? `Certificado: ${certificates[0]}` : `${certificates.length} certificados`,
+    },
+  ];
 
   return (
-    <motion.div
-      className="h-full"
-      whileHover={{
-        y: -5,
-        transition: { duration: 0.2 }
-      }}
-    >
-      {/* Fixed 4:5 proportion so every card has the same size */}
-      <Card
-        elevation={2}
-        sx={{
-          position: 'relative',
-          width: '100%',
-          aspectRatio: '4 / 5',
-          maxWidth: compact ? 300 : undefined,
-          mx: compact ? 'auto' : undefined,
-          overflow: 'hidden',
-          bgcolor: 'primary.main',
-          color: 'common.white',
-          transition: 'box-shadow 300ms',
-          '&:hover': { boxShadow: 6 },
-          '&:hover .course-card-media': { transform: 'scale(1.05)' },
-        }}
-      >
-        {/* Full-bleed image, also the link to the course */}
-        <CardActionArea
-          component={Link}
-          to={`/cursos/${course.slug}`}
-          sx={{ position: 'absolute', inset: 0, height: '100%' }}
-        >
-          <Box
-            className="course-card-media"
-            sx={{
-              position: 'absolute',
-              inset: 0,
-              backgroundImage: `url(${course.image})`,
-              backgroundSize: 'cover',
-              backgroundPosition: 'center',
-              transition: 'transform 500ms ease',
-            }}
-          />
-          {!isImageReady && (
-            <Skeleton variant="rectangular" sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
-          )}
-        </CardActionArea>
-
-        {!compact && (
-          <Chip
-            label={getBadgeText()}
-            size="small"
-            sx={{
-              position: 'absolute',
-              top: 16,
-              left: 16,
-              bgcolor: 'rgba(255, 255, 255, 0.9)',
-              color: 'primary.main',
-              fontWeight: 500,
-              backdropFilter: 'blur(4px)',
-            }}
-          />
-        )}
-
-        {/* Bottom overlay with the course data */}
-        <Box
-          sx={{
-            position: 'absolute',
-            left: 0,
-            right: 0,
-            bottom: 0,
-            p: 3,
-            pt: 10,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 1.5,
-            background: 'linear-gradient(to top, rgba(27, 27, 27, 0.96) 45%, rgba(27, 27, 27, 0))',
-            pointerEvents: 'none',
-            '& > *': { pointerEvents: 'auto' },
-          }}
-        >
-          {/* Title: always two lines tall so the rows below line up across cards */}
-          <Typography
-            variant="h6"
-            component="h3"
-            sx={{
-              color: 'common.white',
-              lineHeight: 1.25,
-              minHeight: compact ? undefined : '2.5em',
-              display: '-webkit-box',
-              WebkitLineClamp: 2,
-              WebkitBoxOrient: 'vertical',
-              overflow: 'hidden',
-            }}
-          >
-            {course.title}
-          </Typography>
-
-          {/* Location and equipment chips, below the title */}
-          {!compact && (course.locations || course.type === 'equipment') && (
-            <Stack direction="row" flexWrap="wrap" useFlexGap gap={1}>
-              {course.locations && (
-                <Chip
-                  size="small"
-                  variant="outlined"
-                  icon={<Place />}
-                  label={course.locations}
-                  sx={{ color: 'common.white', borderColor: 'rgba(255, 255, 255, 0.4)', '& .MuiChip-icon': { color: 'common.white' } }}
-                />
-              )}
-              {course.type === 'equipment' && (
-                <Chip
-                  size="small"
-                  variant="outlined"
-                  icon={<Forklift />}
-                  label="Equipo"
-                  sx={{ color: 'common.white', borderColor: 'rgba(255, 255, 255, 0.4)', '& .MuiChip-icon': { color: 'common.white' } }}
-                />
-              )}
-            </Stack>
-          )}
-
-          {/* Price and Rating Row */}
-          <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1}>
-            <Typography
-              sx={{ color: 'common.white', fontWeight: 700, fontSize: '1.25rem', fontFamily: '"Bricolage Grotesque", sans-serif' }}
-            >
-              {course.price}
-            </Typography>
-            <Stack direction="row" alignItems="center" spacing={0.5}>
-              <Rating
-                value={rating}
-                precision={0.1}
-                readOnly
-                size="small"
-                sx={{ '& .MuiRating-iconEmpty': { color: 'rgba(255, 255, 255, 0.35)' } }}
-              />
-              <Typography variant="body2" sx={{ color: 'common.white', fontWeight: 500 }}>
-                {rating.toFixed(1)}
-              </Typography>
-            </Stack>
-          </Stack>
-
-          {/* CTA Button */}
-          <Button
-            component={Link}
-            to={`/cursos/${course.slug}`}
-            variant="contained"
-            fullWidth
-            endIcon={course.type === 'equipment' ? <Forklift /> : <LocalOffer />}
-            sx={{ bgcolor: 'common.white', color: 'primary.main', '&:hover': { bgcolor: 'grey.200' } }}
-          >
-            Ver detalles
-          </Button>
-        </Box>
-      </Card>
-    </motion.div>
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-xl bg-ink text-white has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-4 has-[:focus-visible]:outline-ink">
+      <div className="overflow-hidden">
+        <img
+          src={`/images/cursos/${slug}.webp`}
+          alt=""
+          loading="lazy"
+          style={{ objectPosition: focus }}
+          className="aspect-[4/3] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+        />
+      </div>
+      <div className="flex flex-1 flex-col p-6">
+        <h3 className="text-2xl font-semibold leading-tight tracking-[-0.02em]">
+          <Link to={`/cursos/${slug}`} className="outline-none after:absolute after:inset-0">
+            {title}
+          </Link>
+        </h3>
+        <p className="mt-2 leading-relaxed text-white/80">{summary}</p>
+        <ul className="mb-6 mt-5 space-y-2 text-[0.9375rem]">
+          {facts.map(({ icon: Icon, text }) => (
+            <li key={text} className="flex gap-2.5">
+              <Icon aria-hidden className="mt-0.5 size-[1.125rem] shrink-0 text-white/60" />
+              {text}
+            </li>
+          ))}
+        </ul>
+        <div className="mt-auto flex items-center justify-between">
+          <p className="font-numbers text-3xl font-bold tabular-nums">{price}</p>
+          <span aria-hidden className="btn bg-white text-ink group-hover:bg-light">
+            Ver curso
+          </span>
+        </div>
+      </div>
+    </article>
   );
-};
-
-export default CourseCard;
+}

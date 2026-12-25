@@ -1,90 +1,88 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { AppBar, Button, Stack, Toolbar } from "@mui/material";
-import { colors } from "@/theme/tokens";
+import { Menu, X } from "lucide-react";
+import { company } from "@/data/company";
 
-interface HeaderProps {
-  variant?: "default" | "black";
-}
+const links = [
+  { label: "Cursos", to: "/cursos" },
+  { label: "Sedes", to: "/#sedes" },
+  { label: "Preguntas", to: "/#preguntas" },
+];
 
-const Header = ({ variant = "default" }: HeaderProps) => {
-  const [isScrolled, setIsScrolled] = useState(false);
+export default function Header() {
+  const { key } = useLocation();
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => setOpen(false), [key]);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 10);
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && setOpen(false);
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = "";
+      document.removeEventListener("keydown", onKey);
     };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  const scrollToContact = () => {
-    const contactSection = document.getElementById("cta-section");
-    if (contactSection) {
-      contactSection.scrollIntoView({ behavior: "smooth" });
-    }
-  };
-
-  const { pathname } = useLocation();
-  const isBlack = variant === "black";
-  // Transparent only at the top of the home page, where the bar merges with the hero photo.
-  const isOnHero = pathname === "/" && !isBlack && !isScrolled;
-
-  const buttonSx = {
-    bgcolor: isOnHero ? colors.white : colors.black,
-    color: isOnHero ? colors.dark : colors.white,
-    "&:hover": { bgcolor: isOnHero ? "#f0f0f0" : colors.dark },
-  };
+  }, [open]);
 
   return (
-    <AppBar
-      position="fixed"
-      color="inherit"
-      elevation={isOnHero ? 0 : 4}
-      sx={{
-        bgcolor: isBlack ? colors.black : isOnHero ? "transparent" : colors.white,
-        color: isOnHero || isBlack ? colors.white : colors.dark,
-        transition: "all 300ms",
-      }}
-    >
-      <Toolbar
-        disableGutters
-        className="container mx-auto px-4 md:px-8 justify-between"
-        sx={{ py: 3, minHeight: "auto" }}
+    <header className="sticky top-0 z-50 bg-white shadow-[0_1px_12px_rgba(27,27,27,0.12)]">
+      <a
+        href="#contenido"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-10 focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:text-white"
       >
-        <Link to="/" onClick={scrollToTop} aria-label="TuCarretillero, ir al inicio" className="flex">
-          {/* Reversed to white over the hero and the black bar, natural colors on the white bar */}
-          <img
-            src="/logo-transparent.png"
-            alt="TuCarretillero"
-            className="h-9 md:h-11 w-auto block"
-            style={{
-              filter: isOnHero || isBlack ? "brightness(0) invert(1)" : "none",
-              transition: "filter 300ms",
-            }}
-          />
+        Saltar al contenido
+      </a>
+      <div className="wrap flex h-[4.5rem] items-center justify-between">
+        <Link to="/" className="flex min-h-11 items-center text-2xl font-bold tracking-[-0.04em]">
+          {company.name}
         </Link>
 
-        <Stack direction="row" spacing={1.5} alignItems="center">
-          <Button
-            component={Link}
-            to="/cursos"
-            variant="contained"
-            sx={{ ...buttonSx, display: { xs: "none", md: "inline-flex" } }}
-          >
-            Cursos
-          </Button>
-          <Button variant="contained" onClick={scrollToContact} sx={buttonSx}>
-            Contáctanos
-          </Button>
-        </Stack>
-      </Toolbar>
-    </AppBar>
-  );
-};
+        <nav aria-label="Principal" className="hidden items-center gap-8 md:flex">
+          {links.map(({ label, to }) => (
+            <Link key={to} to={to} className="flex min-h-11 items-center font-medium underline-offset-8 hover:underline">
+              {label}
+            </Link>
+          ))}
+          <Link to="/#contacto" className="btn btn-ink">
+            Pedir información
+          </Link>
+        </nav>
 
-export default Header;
+        <button
+          type="button"
+          onClick={() => setOpen(!open)}
+          aria-expanded={open}
+          aria-controls="menu-movil"
+          aria-label={open ? "Cerrar menú" : "Abrir menú"}
+          className="-mr-3 grid size-12 place-items-center md:hidden"
+        >
+          {open ? <X aria-hidden /> : <Menu aria-hidden />}
+        </button>
+      </div>
+
+      <nav
+        id="menu-movil"
+        aria-label="Principal"
+        hidden={!open}
+        className="absolute inset-x-0 top-full h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-line bg-white md:hidden"
+      >
+        <ul className="wrap pt-2">
+          {links.map(({ label, to }) => (
+            <li key={to} className="border-b border-line">
+              <Link to={to} className="block py-5 text-2xl font-semibold tracking-[-0.02em]">
+                {label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div className="wrap pt-8">
+          <Link to="/#contacto" className="btn btn-ink w-full">
+            Pedir información
+          </Link>
+        </div>
+      </nav>
+    </header>
+  );
+}

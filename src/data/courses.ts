@@ -1,215 +1,219 @@
+import type { Site } from "@/data/company";
+
+type Mode = "Presencial" | "Presencial y online";
+
 export interface Course {
-  id: number;
   slug: string;
+  kind: "curso" | "pack" | "equipo";
   title: string;
-  shortDescription: string;
-  longDescription: string;
+  summary: string;
+  description: string[];
   price: string;
-  mode?: "Presencial" | "Online" | "Presencial y Online";
-  locations?: string;
-  image: string;
-  duration?: string;
-  syllabus?: string[];
-  faqs?: Array<{
-    question: string;
-    answer: string;
-  }>;
-  type: "course" | "pack" | "equipment";
-  rating?: number;
-  seoTitle?: string;
-  seoDescription?: string;
+  mode: Mode;
+  duration: string;
+  sites: Site[];
+  /** Un certificado por formación. */
+  certificates: string[];
+  syllabus: string[];
+  alt: string;
+  /** Punto de la foto que no se debe cortar (`object-position`). */
+  focus?: string;
 }
 
-const courses: Course[] = [
-  // Courses
-  {
-    id: 1,
-    slug: "curso-basico-carretillero",
-    title: "Curso Básico de Carretillero",
-    shortDescription:
-      "Carretillero en un solo día: teoría, prácticas con máquinas reales y certificado.",
-    longDescription:
-      "Este curso te prepara para manejar una carretilla elevadora con seguridad. Dura 8 horas: una parte de teoría sobre normativa y tipos de carretilla, y después prácticas con equipos reales en nuestras instalaciones.\n\nVerás seis bloques: normativa de seguridad, tipos de carretillas elevadoras, mantenimiento básico, técnicas de conducción, manipulación de cargas y prácticas con equipos reales. No necesitas experiencia previa.\n\nAl terminar recibes un certificado con validez en toda España. Acredita tus competencias para trabajar con carretillas en almacenes, industrias y centros logísticos.",
-    price: "50€",
-    mode: "Presencial",
-    locations: "Todas las sedes",
-    image:
-      "/images/cursos/mujer-conduciendo-la-maquina-de-carga-de-almacen.jpg",
-    duration: "1 día (8 horas)",
-    syllabus: [
-      "Módulo 1: Normativa de seguridad",
-      "Módulo 2: Tipos de carretillas elevadoras",
-      "Módulo 3: Mantenimiento básico",
-      "Módulo 4: Técnicas de conducción",
-      "Módulo 5: Manipulación de cargas",
-      "Módulo 6: Prácticas con equipos reales",
-    ],
-    faqs: [
-      {
-        question: "¿Necesito experiencia previa para realizar este curso?",
-        answer:
-          "No. El curso básico está pensado para personas que nunca han manejado una carretilla.",
-      },
-      {
-        question: "¿El certificado tiene validez nacional?",
-        answer:
-          "Sí. El certificado vale en toda España y cumple la normativa vigente de prevención de riesgos laborales.",
-      },
-    ],
-    type: "course",
-    rating: 4.8,
-  },
-  {
-    id: 2,
-    slug: "carretillero-puente-grua",
-    title: "Carretillero + Puente Grúa",
-    shortDescription:
-      "Dos cursos en dos días: carretillero y puente grúa, con certificado para cada uno.",
-    longDescription:
-      "Este pack reúne dos formaciones en dos días. El primer día es de carretillero elevador. El segundo es de puente grúa: la grúa que se desplaza sobre raíles en la parte alta de la nave y levanta cargas pesadas.\n\nCada día combina teoría y práctica con equipos reales. Al terminar recibes un certificado por cada especialidad, así que no necesitas hacer dos cursos por separado.",
-    price: "90€",
-    mode: "Presencial",
-    locations: "Coslada, Alcorcón, Ciempozuelos",
-    image:
-      "/images/cursos/carretilla-elevadora.avif",
-    duration: "2 días (16 horas)",
-    syllabus: [
-      "Módulo Carretillero (1er día)",
-      "Módulo Puente Grúa (2º día)",
-      "Prácticas combinadas",
-      "Evaluación y certificación",
-    ],
-    type: "course",
-    rating: 4.9,
-  },
-  {
-    id: 3,
-    slug: "carretillero-manipulador-alimentos",
-    title: "Carretillero + Manipulador de Alimentos",
-    shortDescription:
-      "Carretillero y manipulador de alimentos en un solo curso, para trabajar en logística alimentaria.",
-    longDescription:
-      "Este curso es para quien quiere trabajar en logística alimentaria. Dura 12 horas y da dos certificados: carretillero y manipulador de alimentos.\n\nEn el módulo de carretillero aprendes a manejar la máquina con seguridad. En el de manipulación de alimentos, los protocolos de higiene y las buenas prácticas que exige la normativa.\n\nEl curso es presencial y online. Consulta por WhatsApp qué parte se hace en cada formato. Al terminar tienes los dos certificados, útiles en almacenes, centros logísticos y empresas de distribución de alimentos.",
-    price: "70€",
-    mode: "Presencial y Online",
-    locations: "Todas las sedes",
-    image: "/images/cursos/manipulador-alimentos.jpg",
-    duration: "1 día y medio (12 horas)",
-    type: "course",
-    rating: 4.7,
-  },
-  {
-    id: 4,
-    slug: "pack-top-formacion",
-    title: "PACK TOP FORMACIÓN",
-    shortDescription:
-      "Cinco formaciones en cinco días: carretillero, plataforma elevadora, puente grúa, radiofrecuencia y manipulador de alimentos.",
-    longDescription:
-      "El Pack Top reúne cinco formaciones en cinco días, 40 horas en total. Al terminar obtienes los cinco certificados.\n\nCarretillero cubre el manejo de carretillas elevadoras. Plataforma elevadora enseña a trabajar en altura con seguridad. Puente grúa cubre el control de la elevación industrial. Radiofrecuencia enseña a gestionar el inventario con sistemas RF. Manipulador de alimentos trata la higiene y la seguridad alimentaria.\n\nCada módulo mezcla teoría y práctica con equipos reales.",
-    price: "160€",
-    mode: "Presencial",
-    locations: "Coslada, Alcorcón",
-    image:
-      "/images/cursos/empleados-de-trabajo-en-equipo-en-almacen.jpg",
-    duration: "5 días (40 horas)",
-    type: "pack",
-    rating: 5.0,
-  },
-  {
-    id: 5,
-    slug: "pack-mega-formacion",
-    title: "PACK MEGA FORMACIÓN",
-    shortDescription:
-      "Los cinco certificados del Pack Top y, además, formación en equipos de limpieza industrial.",
-    longDescription:
-      "El Pack Mega incluye todo el Pack Top y un módulo más: equipos de limpieza industrial. Son seis días, 48 horas, y seis certificados.\n\nEs para quien quiere un perfil polivalente en almacenes, fábricas y logística. Cada módulo usa equipos profesionales en la práctica.",
-    price: "190€",
-    mode: "Presencial",
-    locations: "Coslada",
-    image: "/images/cursos/pack-mega-formacion.jpg",
-    duration: "6 días (48 horas)",
-    type: "pack",
-    rating: 4.9,
-  },
-  // Equipment
-  {
-    id: 6,
-    slug: "carretilla-frontal",
-    title: "Carretilla Frontal",
-    shortDescription:
-      "Maneja carretillas frontales, las más habituales en almacenes.",
-    longDescription:
-      "La carretilla frontal tiene el contrapeso en la parte trasera. Es la que más se ve en almacenes y centros logísticos, por eso saber manejarla es una de las competencias más pedidas.\n\nLa jornada empieza con teoría sobre seguridad y normativa. La práctica se hace con carretillas frontales reales: arranque, conducción, carga y maniobras de precisión.\n\nAl terminar recibes un certificado de formación conforme al Real Decreto 1215/1997, sobre equipos de trabajo.",
-    price: "50€",
-    mode: "Presencial",
-    locations: "Todas las sedes",
-    image: "/images/cursos/forklift.webp",
-    duration: "1 día (8 horas)",
-    type: "equipment",
-    rating: 4.8,
-  },
-  {
-    id: 7,
-    slug: "carretilla-retractil",
-    title: "Carretilla Retráctil",
-    shortDescription:
-      "Maneja carretillas retráctiles para trabajar en pasillos estrechos.",
-    longDescription:
-      "La carretilla retráctil tiene un mástil que avanza para alcanzar la carga. Por eso trabaja en pasillos estrechos y aprovecha la altura del almacén.\n\nEl curso repasa las especificaciones técnicas de la máquina, la normativa de seguridad y la conducción en espacios reducidos. La práctica incluye la gestión del almacenaje en altura, con equipos profesionales.\n\nAl terminar recibes un certificado que acredita tu manejo de carretillas retráctiles.",
-    price: "50€",
-    mode: "Presencial",
-    locations: "Coslada, Alcorcón",
-    image: "/images/cursos/carretilla-elevadora.avif",
-    duration: "1 día (8 horas)",
-    type: "equipment",
-    rating: 4.7,
-  },
-  {
-    id: 8,
-    slug: "transpaleta-electrica",
-    title: "Transpaleta Eléctrica",
-    shortDescription:
-      "Mueve pallets por el almacén con transpaletas eléctricas.",
-    longDescription:
-      "La transpaleta eléctrica levanta el pallet unos centímetros y lo mueve por el suelo: dentro del almacén, hasta el camión o hasta el muelle de carga. Parece sencilla, pero la carga, la frenada y los giros en espacios pequeños requieren técnica.\n\nDurante el curso verás los distintos modelos, cómo funciona cada sistema, las normas de seguridad, la distribución de la carga y el mantenimiento básico. La formación combina teoría breve con prácticas en entornos reales de trabajo.\n\nAl terminar recibes un certificado que acredita tu manejo de transpaletas eléctricas.",
-    price: "50€",
-    mode: "Presencial",
-    locations: "Todas las sedes",
-    image: "/images/cursos/transpaleta-electrica.jpg",
-    duration: "1 día (8 horas)",
-    type: "equipment",
-    rating: 4.6,
-  },
-  {
-    id: 9,
-    slug: "recogepedidos",
-    title: "Recogepedidos",
-    shortDescription: "Prepara pedidos desde la plataforma de un recogepedidos, a varios metros de altura.",
-    longDescription:
-      "El recogepedidos es una plataforma que sube con el operario encima para coger artículos de estanterías altas. Se usa en almacenes de preparación de pedidos y necesita formación específica por su altura y su estabilidad.\n\nEl curso trata los sistemas de seguridad y estabilización, el desplazamiento, la elevación y el picking en altura. Las prácticas se hacen con equipos reales en un entorno de almacén simulado.\n\nAl terminar recibes un certificado que acredita tu especialización en picking en altura.",
-    price: "50€",
-    mode: "Presencial",
-    locations: "Coslada, Alcorcón",
-    image: "/images/cursos/recogepedidos.jpg",
-    duration: "1 día (8 horas)",
-    type: "equipment",
-    rating: 4.7,
-  },
-  {
-    id: 10,
-    slug: "apilador",
-    title: "Apilador",
-    shortDescription: "Apila pallets con apiladores eléctricos en pasillos de almacén.",
-    longDescription:
-      "El apilador eléctrico levanta la carga en vertical y la deja a la altura de las estanterías. Combina rasgos de la transpaleta y de la carretilla elevadora, y sirve en almacenes de cualquier tamaño.\n\nDurante el curso aprendes los tipos de apilador, sus capacidades y limitaciones, las normas de seguridad aplicables, la conducción y la elevación, y el procedimiento de trabajo seguro. Las prácticas se hacen con equipos reales en un entorno controlado.\n\nAl terminar recibes un certificado que valida tu manejo de apiladores eléctricos.",
-    price: "50€",
-    mode: "Presencial",
-    locations: "Todas las sedes",
-    image: "/images/cursos/apilador.jpg",
-    duration: "1 día (8 horas)",
-    type: "equipment",
-    rating: 4.6,
-  },
+/** Lo que entra en el precio de cualquier curso. */
+export const included = [
+  "Clase teórica y manual",
+  "Prácticas con la máquina",
+  "Casco, chaleco y calzado de seguridad",
+  "Examen y certificado",
 ];
 
-export default courses;
+const everySite: Site[] = ["Fuenlabrada", "Getafe", "Torrejón", "Toledo"];
+
+export const courses: Course[] = [
+  {
+    slug: "curso-basico-carretillero",
+    kind: "curso",
+    title: "Curso básico de carretillero",
+    summary: "Para quien nunca ha llevado una carretilla. Entras por la mañana y sales con el certificado.",
+    description: [
+      "Son 8 horas en un solo día. La mañana empieza con las normas de seguridad y las partes de la máquina, y enseguida pasas a conducir.",
+      "Practicas con carretilla frontal: arrancar, girar con carga, dejar el palé en la estantería y aparcar. No hace falta experiencia, solo ser mayor de edad.",
+    ],
+    price: "50 €",
+    mode: "Presencial",
+    duration: "1 día (8 horas)",
+    sites: everySite,
+    certificates: ["Carretillero"],
+    syllabus: [
+      "Normas de seguridad",
+      "Tipos de carretilla",
+      "Revisión antes de arrancar",
+      "Conducción y giros",
+      "Carga, apilado y descarga",
+      "Circuito con examen",
+    ],
+    alt: "Alumna con casco y chaleco amarillo al volante de una carretilla",
+    focus: "50% 4%",
+  },
+  {
+    slug: "carretillero-puente-grua",
+    kind: "curso",
+    title: "Carretillero y puente grúa",
+    summary: "Dos cursos en dos días. El primero, carretilla; el segundo, la grúa que corre por el techo de la nave.",
+    description: [
+      "El primer día es el curso de carretillero completo. El segundo aprendes a manejar un puente grúa: eslingas, señales con la mano y movimientos con la carga colgada.",
+      "Cada día tiene su parte de teoría, su práctica y su examen. Te llevas un certificado por cada máquina.",
+    ],
+    price: "90 €",
+    mode: "Presencial",
+    duration: "2 días (16 horas)",
+    sites: ["Fuenlabrada", "Getafe", "Torrejón"],
+    certificates: ["Carretillero", "Puente grúa"],
+    syllabus: ["Carretilla: teoría y circuito", "Puente grúa: eslingas y señales", "Prácticas con carga", "Examen de cada máquina"],
+    alt: "Operario colocando un palé con una carretilla naranja",
+    focus: "50% 45%",
+  },
+  {
+    slug: "carretillero-manipulador-alimentos",
+    kind: "curso",
+    title: "Carretillero y manipulador de alimentos",
+    summary: "Los dos certificados que piden en almacenes de alimentación. La parte de alimentos la haces en casa.",
+    description: [
+      "Un día en la sede para aprender a llevar la carretilla y 4 horas en casa, a tu ritmo, para el curso de manipulador de alimentos.",
+      "La parte online trata la higiene, la conservación en frío y cómo evitar que un alimento contamine a otro. Termina con un test.",
+    ],
+    price: "70 €",
+    mode: "Presencial y online",
+    duration: "1 día y 4 horas online",
+    sites: everySite,
+    certificates: ["Carretillero", "Manipulador de alimentos"],
+    syllabus: ["Carretilla: teoría y circuito", "Higiene y conservación (online)", "Contaminación cruzada (online)", "Test y examen práctico"],
+    alt: "Trabajadora con guantes y gorro en una fábrica de alimentación",
+    focus: "60% 30%",
+  },
+  {
+    slug: "pack-top-formacion",
+    kind: "pack",
+    title: "Pack Top",
+    summary: "Cinco formaciones en una semana para trabajar en cualquier puesto del almacén.",
+    description: [
+      "De lunes a viernes: carretilla, plataforma elevadora, puente grúa y terminales de radiofrecuencia. El manipulador de alimentos lo haces online.",
+      "Por separado serían cinco matrículas. Aquí vas con el mismo grupo toda la semana y cada formación tiene su examen.",
+    ],
+    price: "160 €",
+    mode: "Presencial y online",
+    duration: "5 días (40 horas)",
+    sites: ["Fuenlabrada", "Getafe"],
+    certificates: ["Carretillero", "Plataforma elevadora", "Puente grúa", "Radiofrecuencia", "Manipulador de alimentos"],
+    syllabus: ["Carretilla", "Plataforma elevadora y trabajo en altura", "Puente grúa", "Terminales de radiofrecuencia", "Manipulador de alimentos (online)"],
+    alt: "Dos compañeros revisando un pedido junto a una transpaleta",
+    focus: "50% 42%",
+  },
+  {
+    slug: "pack-mega-formacion",
+    kind: "pack",
+    title: "Pack Mega",
+    summary: "Todo el Pack Top y un día más con fregadoras y barredoras industriales.",
+    description: [
+      "Son los cinco cursos del Pack Top y un sexto día dedicado a la limpieza industrial: fregadora, barredora y cambio de cepillos.",
+      "Está pensado para quien busca su primer trabajo en una nave y quiere poder presentarse a varios puestos.",
+    ],
+    price: "190 €",
+    mode: "Presencial y online",
+    duration: "6 días (48 horas)",
+    sites: ["Fuenlabrada"],
+    certificates: ["Carretillero", "Plataforma elevadora", "Puente grúa", "Radiofrecuencia", "Manipulador de alimentos", "Equipos de limpieza"],
+    syllabus: ["Las cinco formaciones del Pack Top", "Fregadora y barredora", "Productos y seguridad", "Examen de cada máquina"],
+    alt: "Carretilla parada en el pasillo de un almacén con las estanterías llenas",
+    focus: "50% 60%",
+  },
+  {
+    slug: "carretilla-frontal",
+    kind: "equipo",
+    title: "Carretilla frontal",
+    summary: "La más común. Carga y descarga camiones y mueve palés por el almacén y el patio.",
+    description: [
+      "Es la carretilla con el contrapeso detrás. Vuelca si se carga mal, así que buena parte del día va de leer la placa de carga y colocar bien el palé.",
+      "Practicas arranque, giros, rampas y apilado con una carretilla frontal.",
+    ],
+    price: "50 €",
+    mode: "Presencial",
+    duration: "1 día (8 horas)",
+    sites: everySite,
+    certificates: ["Carretilla frontal"],
+    syllabus: ["Placa de carga y centro de gravedad", "Conducción en llano y en rampa", "Apilado", "Carga y descarga de camión"],
+    alt: "Carretilla frontal naranja parada en una nave",
+  },
+  {
+    slug: "carretilla-retractil",
+    kind: "equipo",
+    title: "Carretilla retráctil",
+    summary: "Trabaja en pasillos estrechos y llega a las baldas más altas.",
+    description: [
+      "El mástil avanza para coger el palé y vuelve atrás para girar. Por eso cabe donde una frontal no entra.",
+      "Vas sentado de lado, y acostumbrarse a esa postura es lo primero que se practica. Después, ubicar y recoger palés en altura.",
+    ],
+    price: "50 €",
+    mode: "Presencial",
+    duration: "1 día (8 horas)",
+    sites: ["Fuenlabrada", "Getafe"],
+    certificates: ["Carretilla retráctil"],
+    syllabus: ["Puesto de conducción lateral", "Giro en pasillo estrecho", "Ubicar en altura", "Recoger y bajar la carga"],
+    alt: "Carretilla retráctil entre dos estanterías",
+  },
+  {
+    slug: "transpaleta-electrica",
+    kind: "equipo",
+    title: "Transpaleta eléctrica",
+    summary: "Mueve palés a ras de suelo, del muelle a la estantería o al camión.",
+    description: [
+      "Parece fácil hasta que toca frenar con mil kilos encima. El curso se centra en la frenada, los giros cortos y el paso por el muelle.",
+      "También aprendes a repartir el peso y a revisar la batería antes de empezar el turno.",
+    ],
+    price: "50 €",
+    mode: "Presencial",
+    duration: "1 día (8 horas)",
+    sites: everySite,
+    certificates: ["Transpaleta eléctrica"],
+    syllabus: ["Mandos y batería", "Reparto de la carga", "Frenada y giros cortos", "Muelle y rampa del camión"],
+    alt: "Operario con gorro llevando una transpaleta entre estanterías",
+    focus: "70% 40%",
+  },
+  {
+    slug: "recogepedidos",
+    kind: "equipo",
+    title: "Recogepedidos",
+    summary: "Subes con la máquina para coger cada artículo de su balda.",
+    description: [
+      "La plataforma sube contigo encima, así que el arnés y la estabilidad son la primera lección.",
+      "Después preparas pedidos en un pasillo de prácticas: lees la lista, te colocas en la ubicación y bajas con la mercancía.",
+    ],
+    price: "50 €",
+    mode: "Presencial",
+    duration: "1 día (8 horas)",
+    sites: ["Fuenlabrada", "Getafe"],
+    certificates: ["Recogepedidos"],
+    syllabus: ["Arnés y trabajo en altura", "Subida y desplazamiento", "Preparar un pedido", "Qué hacer si se para arriba"],
+    alt: "Trabajador buscando un artículo en un pasillo del almacén",
+    focus: "50% 45%",
+  },
+  {
+    slug: "apilador",
+    kind: "equipo",
+    title: "Apilador",
+    summary: "Para almacenes pequeños: lo llevas a pie y sube el palé hasta la balda.",
+    description: [
+      "Es el paso intermedio entre la transpaleta y la carretilla. Se conduce caminando y levanta la carga en vertical.",
+      "Practicas la distancia de seguridad, la subida con carga y cómo dejar el palé recto en la estantería.",
+    ],
+    price: "50 €",
+    mode: "Presencial",
+    duration: "1 día (8 horas)",
+    sites: everySite,
+    certificates: ["Apilador"],
+    syllabus: ["Tipos de apilador y carga máxima", "Conducción a pie", "Subida y bajada con carga", "Dejar el palé en la estantería"],
+    alt: "Palés de bebidas apilados en un almacén",
+    focus: "35% 60%",
+  },
+];
