@@ -1,6 +1,12 @@
-import { ChevronDown } from "lucide-react";
+/** El día del curso básico. `box` es la caja que se suma al palé en cada parada. */
+export const courseDay = [
+  { time: "9:00", box: "Teoría", title: "Teoría", text: "Normas de seguridad, partes de la máquina y cómo se lee la placa de carga." },
+  { time: "11:30", box: "Maniobras", title: "Primeras maniobras", text: "Arrancas, giras y frenas sin carga, con el instructor a tu lado." },
+  { time: "15:00", box: "Con carga", title: "Con carga", text: "Coges el palé, lo mueves por el pasillo y lo dejas en la estantería." },
+  { time: "17:00", box: "Certificado", title: "Examen", text: "Un test y un circuito. Si apruebas, te llevas el certificado ese mismo día." },
+];
 
-const faqs = [
+export const faqs = [
   {
     question: "¿Necesito experiencia?",
     answer: "No. El curso básico empieza desde cero. Solo tienes que ser mayor de edad.",
@@ -28,22 +34,3 @@ const faqs = [
     answer: "Escríbenos con el curso y la sede que quieres. Te decimos las próximas fechas y te guardamos la plaza.",
   },
 ];
-
-export default function FAQSection() {
-  return (
-    <section id="preguntas" className="wrap grid gap-10 py-20 md:py-28 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
-      <h2 className="title">Lo que nos preguntan antes de venir</h2>
-      <div className="border-t border-line">
-        {faqs.map(({ question, answer }) => (
-          <details key={question} className="group border-b border-line">
-            <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-4 text-xl font-semibold leading-snug [&::-webkit-details-marker]:hidden">
-              {question}
-              <ChevronDown aria-hidden className="size-6 shrink-0 transition-transform group-open:rotate-180" />
-            </summary>
-            <p className="max-w-[65ch] pb-6 text-lg leading-relaxed text-soft">{answer}</p>
-          </details>
-        ))}
-      </div>
-    </section>
-  );
-}

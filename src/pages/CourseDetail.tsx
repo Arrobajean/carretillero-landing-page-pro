@@ -1,8 +1,10 @@
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, Check, Phone } from "lucide-react";
-import CourseCard from "@/components/courses/CourseCard";
-import WhatsAppIcon from "@/components/WhatsAppIcon";
-import { company, sites, whatsapp } from "@/data/company";
+import Button from "@/components/Button";
+import Icon from "@/components/Icon";
+import Pallet from "@/components/Pallet";
+import CourseShelf from "@/components/courses/CourseShelf";
+import LoadPlate from "@/components/courses/LoadPlate";
+import { company, whatsapp } from "@/data/company";
 import { type Course, courses, included } from "@/data/courses";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import NotFound from "@/pages/NotFound";
@@ -10,7 +12,7 @@ import NotFound from "@/pages/NotFound";
 export default function CourseDetail() {
   const { slug } = useParams();
   const course = courses.find((item) => item.slug === slug);
-  return course ? <Detail course={course} /> : <NotFound title="No encontramos ese curso" />;
+  return course ? <Detail key={slug} course={course} /> : <NotFound title="No encontramos ese curso" />;
 }
 
 function Detail({ course }: { course: Course }) {
@@ -20,108 +22,80 @@ function Detail({ course }: { course: Course }) {
   const related = [
     ...others.filter(({ kind }) => kind === course.kind),
     ...others.filter(({ kind }) => kind !== course.kind),
-  ].slice(0, 3);
+  ].slice(0, 2);
 
   return (
-    <div className="wrap pb-24 pt-6 md:pb-32">
-      <nav aria-label="Ruta de la página">
-        <Link to="/cursos" className="link">
-          <ArrowLeft aria-hidden className="size-5" /> Todos los cursos
-        </Link>
-      </nav>
+    <div className="wrap pb-24 pt-24 md:pb-36 md:pt-32">
+      <Link to="/cursos" className="link">
+        <Icon name="back" /> Todos los cursos
+      </Link>
 
-      <div className="mt-4 grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
-        <div>
-          <h1 className="text-balance text-[clamp(2.25rem,4.5vw,3.75rem)] font-semibold leading-[1.05] tracking-[-0.035em]">
-            {course.title}
-          </h1>
-          <p className="mt-5 max-w-[46ch] text-lg leading-relaxed text-soft md:text-xl">{course.summary}</p>
-          <p className="mt-6 font-numbers text-6xl font-bold tabular-nums tracking-[-0.03em]">{course.price}</p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <a href={whatsapp(`Hola, quiero información sobre «${course.title}».`)} className="btn btn-ink max-sm:px-5">
-              <WhatsAppIcon /> Pedir información
-            </a>
-            <a href={company.phoneHref} className="btn btn-line max-sm:px-5">
-              <Phone aria-hidden className="size-5" /> Llamar
-            </a>
+      <div className="mt-4 grid gap-7 md:mt-5 md:gap-8 lg:grid-cols-12 lg:items-end lg:gap-10">
+        <div className="lg:col-span-7 lg:pb-4">
+          <h1 className="title">{course.title}</h1>
+          <p className="mt-4 max-w-[42ch] md:mt-6 text-lg leading-relaxed text-soft md:text-xl">{course.summary}</p>
+          <div className="mt-8 flex flex-wrap items-end gap-x-10 gap-y-7 md:mt-12">
+            <p className="set-down font-load text-[clamp(5rem,11vw,9.5rem)] leading-[0.8] tracking-[-0.04em]">
+              {course.price}
+              <Pallet />
+            </p>
+            <div className="flex flex-wrap gap-2.5">
+              <Button href={whatsapp(`Hola, quiero información sobre «${course.title}».`)} icon="whatsapp">Pedir información</Button>
+              <Button href={company.phoneHref} tone="white" icon="phone" className="btn-round-sm">Llamar</Button>
+            </div>
           </div>
-          <dl className="mt-9 border-t border-line">
-            <Fact label="Modalidad">{course.mode}</Fact>
-            <Fact label="Duración">{course.duration}</Fact>
-            <Fact label="Sedes">{course.sites.length === sites.length ? "Todas" : course.sites.join(", ")}</Fact>
-          </dl>
         </div>
-        <img
-          src={`/images/cursos/${course.slug}.webp`}
-          alt={course.alt}
-          style={{ objectPosition: course.focus }}
-          className="order-first aspect-[16/10] w-full rounded-xl object-cover lg:order-none lg:aspect-[5/6]"
-        />
+        <div className="frame order-first bg-white/60 lg:order-none lg:col-span-5">
+          <img
+            src={`/images/cursos/${course.slug}.webp`}
+            alt={course.alt}
+            style={{ objectPosition: course.focus }}
+            className="aspect-[2/1] w-full object-cover md:aspect-[16/11] lg:aspect-[5/6]"
+          />
+        </div>
       </div>
 
-      <div className="mt-20 grid gap-14 lg:grid-cols-2 lg:gap-16">
-        <section>
-          <h2 className="text-3xl font-semibold tracking-[-0.03em]">Qué vas a aprender</h2>
+      <div className="mt-14 md:mt-20">
+        <LoadPlate course={course} />
+      </div>
+
+      <div className="mt-24 grid gap-16 md:mt-32 lg:grid-cols-12 lg:gap-10">
+        <section className="lg:col-span-6">
+          <h2 className="subtitle">Qué vas a aprender</h2>
           {course.description.map((paragraph) => (
-            <p key={paragraph} className="mt-5 max-w-[62ch] text-lg leading-relaxed">
-              {paragraph}
-            </p>
+            <p key={paragraph} className="mt-5 max-w-[56ch] text-lg leading-relaxed text-soft">{paragraph}</p>
           ))}
-          <ul className="mt-8 border-t border-line">
-            {course.syllabus.map((item) => (
-              <li key={item} className="border-b border-line py-3.5 text-lg font-medium">
+        </section>
+        <ul className="space-y-1.5 lg:col-span-5 lg:col-start-8">
+          {course.syllabus.map((item) => (
+            <li key={item} data-in="" className="rounded-lg bg-white px-6 py-4 text-lg font-semibold leading-snug">{item}</li>
+          ))}
+          <li aria-hidden className="text-[7rem]"><Pallet /></li>
+        </ul>
+      </div>
+
+      <section className="mt-24 rounded-2xl bg-rack p-7 text-white md:mt-32 md:p-14 lg:grid lg:grid-cols-12 lg:gap-10">
+        <h2 className="subtitle lg:col-span-5">Todo esto va en el precio</h2>
+        <div className="mt-8 lg:col-span-6 lg:col-start-7 lg:mt-0">
+          <ul className="space-y-4 text-lg md:text-xl">
+            {included.map((item) => (
+              <li key={item} className="flex gap-4">
+                <Icon name="check" className="mt-0.5 size-6 shrink-0 text-beam-light" />
                 {item}
               </li>
             ))}
           </ul>
-        </section>
-
-        <section className="self-start rounded-xl bg-white p-6 sm:p-10">
-          <h2 className="text-3xl font-semibold tracking-[-0.03em]">Qué incluye el precio</h2>
-          <CheckList items={included} />
-          <h3 className="mt-10 text-xl font-semibold">
-            {course.certificates.length === 1 ? "El certificado que te llevas" : "Los certificados que te llevas"}
-          </h3>
-          <CheckList items={course.certificates} />
-          <p className="mt-6 leading-relaxed text-soft">
+          <p className="mt-8 max-w-[56ch] leading-relaxed text-white/85">
             Para llevar una máquina, la ley pide formación teórica y práctica (Ley 31/1995 y Real Decreto 1215/1997). Aquí
             haces las dos.
           </p>
-        </section>
-      </div>
+        </div>
+      </section>
 
-      <section className="mt-24">
-        <h2 className="title">Otros cursos</h2>
-        <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {related.map((item) => (
-            <li key={item.slug} className="sm:last:hidden lg:last:block">
-              <CourseCard course={item} />
-            </li>
-          ))}
-        </ul>
+      <section className="mt-24 md:mt-32">
+        <h2 className="subtitle mb-10">Otros cursos</h2>
+        <CourseShelf courses={related} />
       </section>
     </div>
-  );
-}
-
-function Fact({ label, children }: { label: string; children: string }) {
-  return (
-    <div className="flex justify-between gap-6 border-b border-line py-3.5 text-lg">
-      <dt className="text-soft">{label}</dt>
-      <dd className="text-right font-semibold">{children}</dd>
-    </div>
-  );
-}
-
-function CheckList({ items }: { items: string[] }) {
-  return (
-    <ul className="mt-5 space-y-3 text-lg">
-      {items.map((item) => (
-        <li key={item} className="flex gap-3">
-          <Check aria-hidden className="mt-0.5 size-6 shrink-0" />
-          {item}
-        </li>
-      ))}
-    </ul>
   );
 }

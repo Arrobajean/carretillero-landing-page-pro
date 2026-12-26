@@ -5,16 +5,19 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["Geist", "sans-serif"],
-        numbers: ['"Bricolage Grotesque"', "sans-serif"],
+        sans: ["Geist", "system-ui", "sans-serif"],
+        /** Solo títulos, horas y precios: la base plana se apoya en la balda. */
+        load: ['"Alfa Slab One"', "Georgia", "serif"],
       },
       colors: {
-        light: "#e4e4e4",
-        dark: "#2b2b2b",
-        ink: "#1b1b1b",
-        /** Texto secundario sobre blanco o `light`. */
-        soft: "#4d4d4d",
-        line: "#bdbdbd",
+        concrete: "#dee2e3",
+        ink: "#14181b",
+        /** Texto secundario sobre `concrete` o blanco. */
+        soft: "#454c50",
+        /** Azul de los montantes de estantería. */
+        rack: { DEFAULT: "#1b4f9c", deep: "#133a75" },
+        /** Naranja de los largueros y de la carretilla. */
+        beam: { DEFAULT: "#f57c14", light: "#ffb16b" },
       },
     },
   },

@@ -108,7 +108,7 @@ export const courses: Course[] = [
     certificates: ["Carretillero", "Plataforma elevadora", "Puente grúa", "Radiofrecuencia", "Manipulador de alimentos"],
     syllabus: ["Carretilla", "Plataforma elevadora y trabajo en altura", "Puente grúa", "Terminales de radiofrecuencia", "Manipulador de alimentos (online)"],
     alt: "Dos compañeros revisando un pedido junto a una transpaleta",
-    focus: "50% 42%",
+    focus: "50% 24%",
   },
   {
     slug: "pack-mega-formacion",
@@ -217,3 +217,5 @@ export const courses: Course[] = [
     focus: "35% 60%",
   },
 ];
+
+export const courseSites = ({ sites }: Course) => (sites.length === everySite.length ? "En todas las sedes" : `En ${sites.join(", ")}`.replace(/, ([^,]+)$/, " y $1"));

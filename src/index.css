@@ -2,18 +2,33 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face { font-family: "Alfa Slab One"; src: url("/fonts/alfa-slab-one.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Geist"; src: url("/fonts/geist-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Geist"; src: url("/fonts/geist-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+
 @layer base {
+  :root {
+    --m: clamp(16px, 4vw, 64px);
+    --settle: cubic-bezier(0.16, 1, 0.3, 1);
+    /* Hidráulica: arranca despacio, sube constante y frena. */
+    --lift: cubic-bezier(0.5, 0, 0.18, 1);
+  }
+
   html {
-    scroll-padding-top: 4.5rem;
-    scrollbar-color: #2b2b2b #e4e4e4;
+    /* Alto de la cabecera flotante, para los saltos a una sección. */
+    scroll-padding-top: 4rem;
+  }
+
+  html, body {
+    overflow-x: clip;
   }
 
   body {
-    @apply bg-light font-sans text-ink antialiased;
+    @apply bg-concrete font-sans text-ink antialiased;
   }
 
   ::selection {
-    @apply bg-ink text-white;
+    @apply bg-beam text-ink;
   }
 
   :focus-visible {
@@ -23,39 +38,526 @@
 
 @layer components {
   .wrap {
-    @apply mx-auto w-full max-w-[1320px] px-5 sm:px-8;
+    @apply mx-auto w-full max-w-[1440px];
+    padding-inline: var(--m);
   }
 
   .title {
-    @apply text-balance text-3xl font-semibold leading-[1.1] tracking-[-0.03em] md:text-5xl;
+    @apply text-balance font-load leading-[1.02] tracking-[-0.03em];
+    font-size: clamp(2.35rem, 5.4vw, 4.75rem);
+  }
+
+  .subtitle {
+    @apply text-balance font-load text-[2rem] leading-[1.05] tracking-[-0.03em] md:text-5xl;
   }
 
   .link {
-    @apply inline-flex min-h-11 items-center gap-2 font-semibold underline underline-offset-8 decoration-2;
+    @apply inline-flex min-h-11 items-center gap-2 font-semibold underline decoration-2 underline-offset-[6px] transition-[text-underline-offset] duration-500 hover:underline-offset-[9px];
+    transition-timing-function: var(--settle);
   }
 
+  /* Foto en su marco: bandeja y placa. */
+  .frame {
+    @apply overflow-hidden rounded-2xl p-1.5 md:p-2;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25);
+  }
+
+  .frame img { @apply rounded-[0.625rem] md:rounded-lg; }
+
+  /* ---------- botones ---------- */
   .btn {
-    @apply inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full px-6 font-semibold transition-colors;
+    @apply inline-flex min-h-14 items-center justify-between gap-4 rounded-full py-1.5 pl-6 pr-1.5 text-left font-semibold leading-tight;
+    transition: transform 0.5s var(--settle);
   }
 
-  .btn-ink {
-    @apply bg-ink text-white hover:bg-dark;
+  .btn:active, .round:active { transform: scale(0.98); }
+
+  .btn-dot {
+    @apply grid size-11 shrink-0 place-items-center rounded-full;
+    transition: transform 0.5s var(--settle);
   }
 
-  .btn-white {
-    @apply bg-white text-ink hover:bg-light;
+  .btn:hover .btn-dot { transform: translate(2px, -1px) scale(1.05); }
+  .btn-ink { @apply bg-ink text-white; }
+  .btn-ink .btn-dot { @apply bg-beam text-ink; }
+  .btn-white { @apply bg-white text-ink; }
+  .btn-white .btn-dot { @apply bg-ink text-white; }
+  .btn-small { @apply min-h-11 pl-5 pr-1; }
+  .btn-small .btn-dot { @apply size-9; }
+
+  /* En el móvil se queda solo con el icono, al lado del botón principal. */
+  @media (max-width: 767px) {
+    .btn-round-sm { @apply gap-0 pl-1.5; }
+    .btn-round-sm > :first-child { @apply sr-only; }
   }
 
-  .btn-line {
-    @apply border border-current hover:bg-[color-mix(in_srgb,currentColor_12%,transparent)];
+  .round {
+    @apply grid size-14 shrink-0 place-items-center rounded-full bg-white;
+    transition: transform 0.5s var(--settle);
+  }
+
+  .pill {
+    @apply flex min-h-12 items-center rounded-full bg-white px-5 font-semibold;
+    transition: background-color 0.4s var(--settle), color 0.4s var(--settle);
+  }
+
+  .tab {
+    @apply relative min-h-14 pb-3 pt-2 font-load text-2xl leading-none tracking-[-0.02em] text-soft md:text-[2rem];
+    transition: color 0.4s var(--settle);
+  }
+
+  .tab::after {
+    content: "";
+    @apply absolute inset-x-0 bottom-0 h-2 bg-beam;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.6s var(--settle);
+  }
+
+  .tab:hover, .tab[aria-pressed="true"] { @apply text-ink; }
+  .tab[aria-pressed="true"]::after { transform: none; }
+
+  /* ---------- piezas de almacén ---------- */
+  .beam {
+    display: block;
+    height: 0.13em;
+    background: linear-gradient(#ff9b43 0 14%, theme(colors.beam.DEFAULT) 14% 80%, #c95c05 80%);
+  }
+
+  /* Montante azul con los agujeros donde encaja el larguero. */
+  .hero-post, .rack::before, .rack::after {
+    background:
+      radial-gradient(ellipse 50% 50%, rgb(10 30 62 / 0.85) 96%, transparent) 50% 6px / 34% 14px,
+      linear-gradient(90deg, #2c66bd, theme(colors.rack.DEFAULT) 22% 78%, theme(colors.rack.deep));
+    background-repeat: repeat-y, no-repeat;
+  }
+
+  .pallet {
+    display: flex;
+    justify-content: space-between;
+    height: 0.13em;
+    border-top: 0.05em solid #d8ae74;
+    border-bottom: 0.028em solid #b98a4e;
+    box-shadow: inset 0 0.012em 0 rgb(255 255 255 / 0.25);
+  }
+
+  .pallet i { width: 15%; height: 100%; background: #a87941; }
+
+  /* ---------- cabecera ---------- */
+  .bar {
+    @apply fixed inset-x-3 top-3 z-50 mx-auto flex h-[60px] max-w-[1360px] items-center justify-between rounded-full bg-white/90 pl-5 pr-2 backdrop-blur-xl lg:pl-7;
+    box-shadow: 0 18px 40px -24px rgb(20 24 27 / 0.45), inset 0 1px 1px #fff;
+  }
+
+  .nav-link {
+    @apply inline-flex min-h-11 items-center font-semibold decoration-beam decoration-[3px] underline-offset-[8px] hover:underline aria-[current=page]:underline;
+  }
+
+  .burger { @apply relative size-11 rounded-full bg-ink; }
+
+  .burger span {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    top: 21px;
+    height: 2px;
+    border-radius: 2px;
+    background: #fff;
+    transform: translateY(-4px);
+    transition: transform 0.6s var(--settle);
+  }
+
+  .burger span + span { transform: translateY(4px); }
+  .burger[aria-expanded="true"] span { transform: rotate(45deg); }
+  .burger[aria-expanded="true"] span + span { transform: rotate(-45deg); }
+
+  .menu {
+    @apply fixed inset-0 z-[45] flex flex-col justify-between overflow-y-auto bg-rack px-5 pb-24 pt-28 text-white;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.5s var(--settle), visibility 0s 0.5s;
+  }
+
+  .menu[data-open="true"] {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 0.5s var(--settle), visibility 0s;
+  }
+
+  .menu li {
+    margin-inline: -20px;
+    transform: translateX(-100%);
+    transition: transform 0.9s var(--settle);
+  }
+
+  .menu[data-open="true"] li { transform: none; }
+  .menu li a { @apply block px-5 pt-5 font-load text-[2.5rem] leading-[0.95] tracking-[-0.03em]; }
+  .menu li .beam { height: 10px; margin-top: 2px; }
+
+  /* ---------- portada ---------- */
+  /* Todo se mide en letras: --f es el cuerpo del titular y las piezas van en em. */
+  .hero {
+    --f: clamp(2.5rem, calc((100vw - 2 * var(--m)) / 7), 7rem);
+    /* Lo que ocupan la palanca, el texto y los botones, con el hueco de la etiqueta fija. */
+    --below: 262px;
+    --drop: clamp(1.15em, calc(100svh - 84px - 3.42em - var(--below)), 3em);
+    padding-top: clamp(84px, calc(84px + (100svh - 740px) * 0.4), 128px);
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+    /* El suelo se dibuja de más por los lados y por abajo. */
+    overflow: clip;
+    background: linear-gradient(#e9ecec, theme(colors.concrete) 60%);
+  }
+
+  .hero-stage {
+    --floor: calc(3.42em + var(--drop));
+    /* Alto de la carretilla: del suelo a la segunda balda. */
+    --truck: calc(var(--floor) - 2.13em);
+    position: relative;
+    font: 400 var(--f) / 1 "Alfa Slab One", Georgia, serif;
+    letter-spacing: -0.02em;
+    word-spacing: -0.06em;
+    height: var(--floor);
+    margin-inline: var(--m);
+  }
+
+  .hero-floor {
+    position: absolute;
+    inset: calc(100% - var(--truck) * 0.13) -100vw auto;
+    height: 100svh;
+    background: linear-gradient(#c3cacc, #cfd5d6 90px);
+  }
+
+  .hero-post {
+    position: absolute;
+    left: 0;
+    top: -0.1em;
+    bottom: calc(var(--truck) * 0.05);
+    width: 0.15em;
+  }
+
+  .hero h1 { position: static; }
+
+  .shelf {
+    position: relative;
+    display: block;
+    width: max-content;
+    height: 1.085em;
+    padding-left: 0.28em;
+    white-space: nowrap;
+  }
+
+  .shelf .beam {
+    position: absolute;
+    left: 0.15em;
+    top: 0.855em;
+    width: 6.86em;
+    z-index: -1;
+  }
+
+  .hero-stage { isolation: isolate; }
+
+  .beam-price {
+    position: absolute;
+    left: 0.15em;
+    top: 3.42em;
+    width: 3.2em;
+  }
+
+  .rig {
+    position: absolute;
+    left: 0.3em;
+    bottom: 0;
+    width: 3.02em;
+    transform: translateX(0.3em);
+    transition: transform 0.7s var(--settle);
+  }
+
+  .hero-stage[data-placed="true"] .rig { transform: none; }
+  .hero-stage[data-placed="true"][data-by-hand="false"] .rig { transition: transform 1s var(--settle) 1.9s; }
+
+  .rig-shadow {
+    position: absolute;
+    left: calc(100% + var(--truck) * 0.08);
+    bottom: calc(var(--truck) * -0.03);
+    width: calc(var(--truck) * 0.84);
+    height: calc(var(--truck) * 0.15);
+    background: radial-gradient(closest-side, rgb(20 24 27 / 0.55), rgb(20 24 27 / 0));
+  }
+
+  .rig-truck {
+    position: absolute;
+    left: calc(100% + var(--truck) * 0.06);
+    bottom: 0;
+    height: var(--truck);
+    width: auto;
+    max-width: none;
+  }
+
+  .rig-lift {
+    position: absolute;
+    inset: auto 0 0;
+    transform: translateY(calc(var(--drop) * -1 * var(--up)));
+    transition: transform 0.2s cubic-bezier(0.2, 0.6, 0.4, 1);
+  }
+
+  .hero-stage[data-by-hand="false"] .rig-lift { transition: transform 1.9s var(--lift); }
+
+  .rig-plate {
+    position: absolute;
+    left: 100%;
+    bottom: 0;
+    height: min(calc(var(--truck) * 0.52), 1.2em);
+    width: auto;
+    max-width: none;
+  }
+
+  /* La uña, que se ve entre los tacos del palé. */
+  .rig-fork {
+    position: absolute;
+    left: 6%;
+    right: -0.04em;
+    bottom: 0.045em;
+    height: 0.06em;
+    background: #0c0e10;
+  }
+
+  .rig-load {
+    position: relative;
+    display: block;
+    text-align: center;
+    font-size: 1.26em;
+    line-height: 0.8;
+    padding-top: 0.05em;
+    white-space: nowrap;
+  }
+
+  .rig-load .pallet { margin-top: -0.005em; }
+
+  .hero-side {
+    @apply relative flex flex-1 flex-col justify-center gap-3.5 pb-[76px] pt-1;
+    padding-inline: var(--m);
+  }
+
+  .lever {
+    @apply -mx-1 flex items-center gap-1 lg:order-last lg:mx-0 lg:mt-3 lg:max-w-[340px];
+  }
+
+  .lever input {
+    @apply h-11 w-full cursor-grab appearance-none bg-transparent active:cursor-grabbing;
+    touch-action: pan-y;
+  }
+
+  .lever input::-webkit-slider-runnable-track { height: 8px; border-radius: 8px; background: theme(colors.ink); }
+  .lever input::-moz-range-track { height: 8px; border-radius: 8px; background: theme(colors.ink); }
+
+  .lever input::-webkit-slider-thumb {
+    appearance: none;
+    width: 52px;
+    height: 32px;
+    margin-top: -12px;
+    border-radius: 99px;
+    background: theme(colors.beam.DEFAULT);
+    box-shadow: 0 6px 14px -4px rgb(20 24 27 / 0.6), inset 0 1px 1px rgb(255 255 255 / 0.5);
+  }
+
+  .lever input::-moz-range-thumb {
+    width: 52px;
+    height: 32px;
+    border: 0;
+    border-radius: 99px;
+    background: theme(colors.beam.DEFAULT);
+    box-shadow: 0 6px 14px -4px rgb(20 24 27 / 0.6), inset 0 1px 1px rgb(255 255 255 / 0.5);
+  }
+
+  .lever input:focus-visible { @apply rounded-full outline-offset-0; }
+
+  @media (max-width: 379px) {
+    .hero { --below: 292px; }
+  }
+
+  @media (min-width: 1024px) {
+    .hero {
+      --letters: 10.4;
+      --side: 35vw;
+      --f: min(calc((min(100vw, 1680px) - 2 * var(--m)) / var(--letters)), calc((100svh - 124px) / 4.3));
+      --free: calc(100svh - 124px - 3.42em);
+      /* Con más recorrido, la carretilla crecería hasta pisar el texto. */
+      --drop: min(var(--free), 1.6em);
+      padding-top: 96px;
+      display: block;
+      position: relative;
+    }
+
+    .hero-stage {
+      margin-inline: max(var(--m), calc((100vw - 1680px) / 2 + var(--m)));
+      top: calc((var(--free) - var(--drop)) * 0.6);
+    }
+
+    .hero-side {
+      position: absolute;
+      right: max(var(--m), calc((100vw - 1680px) / 2 + var(--m)));
+      bottom: 28px;
+      width: min(var(--side), 380px);
+      padding: 0;
+      gap: 20px;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .hero { --letters: 8.6; --side: 25vw; }
+  }
+
+  /* ---------- estantería ---------- */
+  .rack {
+    --post: clamp(9px, 1.4vw, 20px);
+    @apply relative grid lg:grid-cols-12;
+    margin-inline: calc(var(--m) * -0.5);
+    padding: 0 var(--post);
+    row-gap: 2.5rem;
+  }
+
+  .rack::before, .rack::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: var(--post);
+  }
+
+  .rack::before { left: 0; }
+  .rack::after { right: 0; }
+
+  .bay {
+    @apply relative grid;
+    grid-template-rows: subgrid;
+    grid-row: span 3;
+    row-gap: 0;
+  }
+
+  .bay-load {
+    @apply px-3 pt-3 md:px-6;
+    display: grid;
+    align-items: end;
+  }
+
+  .bay-load img {
+    @apply h-[15rem] w-full rounded-t-lg object-cover md:h-[21rem];
+    transition: transform 0.9s var(--settle);
+    transform-origin: bottom;
+  }
+
+  .bay:hover .bay-load img { transform: translateY(-8px); }
+
+  .bay-beam {
+    @apply flex items-center justify-between gap-5 px-4 py-4 md:px-7;
+    background: linear-gradient(#ff9b43 0 5px, theme(colors.beam.DEFAULT) 5px calc(100% - 6px), #c95c05 calc(100% - 6px));
+  }
+
+  .bay-label { @apply px-4 pb-6 pt-5 md:px-7; }
+
+  .bay:has(a:focus-visible) .bay-beam { @apply outline outline-[3px] -outline-offset-[9px] outline-ink; }
+
+  /* ---------- el día del curso ---------- */
+  .stack-panel {
+    @apply sticky top-0 z-10 -mx-4 bg-rack px-4 pb-5 pt-[5.25rem] lg:static lg:mx-0 lg:bg-transparent lg:p-0;
+  }
+
+  .stack {
+    @apply mx-auto grid max-w-[19rem] text-[4.5rem] lg:sticky lg:top-[calc(50svh-15rem)] lg:mx-0 lg:max-w-[31rem] lg:text-[9.5rem];
+    padding-inline: 0;
+  }
+
+  .stack .pallet { order: 1; grid-row: 5; margin-inline: -0.12em; }
+
+  .box {
+    @apply grid h-9 place-items-center bg-white font-load text-xl leading-none tracking-[-0.02em] text-ink lg:h-[6.75rem] lg:text-[3rem];
+    box-shadow: inset 0 -2px 0 rgb(20 24 27 / 0.22), inset 0 1px 0 #fff;
+    opacity: 0;
+    transform: translateY(-90px);
+    transition: transform 0.8s cubic-bezier(0.3, 0, 0.2, 1.12), opacity 0.35s var(--settle);
+  }
+
+  .box[data-on="true"] { opacity: 1; transform: none; }
+  .box:nth-child(1) { grid-row: 4; }
+  .box:nth-child(2) { grid-row: 3; margin-inline: 5%; }
+  .box:nth-child(3) { grid-row: 2; margin-inline: 1% 9%; }
+  .box:nth-child(4) { @apply bg-beam; grid-row: 1; margin-inline: 7% 4%; }
+
+  .step {
+    @apply min-h-[52svh] pt-10 lg:flex lg:min-h-[64svh] lg:flex-col lg:justify-center lg:pt-0;
+    opacity: 0.65;
+    transition: opacity 0.6s var(--settle);
+  }
+
+  .step[data-on="true"] { opacity: 1; }
+  .step:last-child { @apply max-lg:min-h-0; }
+
+  /* ---------- carteles de las sedes ---------- */
+  .hang { position: relative; padding-bottom: 1.75rem; }
+  .hang > .beam { height: 14px; }
+
+  .sign {
+    @apply relative rounded-xl bg-rack p-7 text-white md:p-10;
+    margin: calc(var(--drop, 2.75rem) - 14px) clamp(8px, 2vw, 28px) 0;
+    transform-origin: 50% calc(var(--drop, 2.75rem) * -1);
+    box-shadow: 0 34px 60px -40px rgb(19 58 117 / 0.9), inset 0 0 0 5px theme(colors.rack.DEFAULT), inset 0 0 0 7px rgb(255 255 255 / 0.9);
+  }
+
+  .sign-rope {
+    position: absolute;
+    bottom: 100%;
+    height: var(--drop, 2.75rem);
+    width: 4px;
+    background: repeating-linear-gradient(theme(colors.ink) 0 7px, #59626a 7px 11px);
+  }
+
+  /* ---------- placa de carga ---------- */
+  .plate {
+    @apply grid gap-px overflow-hidden rounded-xl p-3 sm:grid-cols-2 md:p-4 lg:grid-cols-[1fr_1fr_1.2fr_1.5fr];
+    background: linear-gradient(105deg, #f6f7f7, #c9cfd1 34%, #eef0f0 58%, #bfc6c8);
+    box-shadow: 0 30px 50px -36px rgb(20 24 27 / 0.6), inset 0 1px 1px #fff, inset 0 -1px 1px rgb(20 24 27 / 0.25);
+  }
+
+  .plate-cell {
+    @apply px-4 py-5 md:px-6;
+    box-shadow: 0 0 0 1px rgb(20 24 27 / 0.28);
+  }
+
+  .set-down .pallet { margin-top: 0.02em; }
+
+  /* ---------- llegadas ---------- */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-in] { transition: opacity 0.8s var(--settle), transform 1s var(--settle); }
+    [data-in=""] { opacity: 0; transform: translateY(48px); }
+
+    .sign[data-in=""] { opacity: 1; transform: rotate(-5deg); }
+    .sign[data-in="si"] { animation: swing 2.4s cubic-bezier(0.37, 0, 0.3, 1); }
+
+    .bay { animation: stow 0.9s var(--settle) backwards; }
+    .set-down { animation: set-down 1.1s var(--lift) backwards; }
   }
 }
+
+@keyframes swing {
+  0% { transform: rotate(-5deg); }
+  28% { transform: rotate(3.2deg); }
+  52% { transform: rotate(-1.8deg); }
+  76% { transform: rotate(0.8deg); }
+  100% { transform: none; }
+}
+
+@keyframes stow { from { opacity: 0; transform: translateY(-26px); } }
+@keyframes set-down { from { transform: translateY(-0.45em); } }
 
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
   ::after {
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
   }
 }

@@ -1,3 +1,4 @@
+import Button from "@/components/Button";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { DEMO_CASE_URL } from "@/lib/demo";
 
@@ -17,22 +18,20 @@ export default function Notice() {
   usePageTitle("Aviso sobre esta web · TuCarretillero");
 
   return (
-    <div className="wrap pb-24 pt-12 md:pb-32 md:pt-20">
+    <div className="wrap pb-24 pt-32 md:pb-36 md:pt-40">
       <h1 className="title">Aviso sobre esta web</h1>
-      <p className="mt-5 max-w-[56ch] text-lg leading-relaxed text-soft">
+      <p className="mt-6 max-w-[50ch] text-lg leading-relaxed text-soft md:text-xl">
         Es una web de ejemplo. Aquí no se puede reservar ningún curso.
       </p>
-      <dl className="mt-12 max-w-[70ch] border-t border-line">
+      <dl className="mt-12 max-w-[46rem] space-y-2">
         {points.map(([title, text]) => (
-          <div key={title} className="border-b border-line py-6">
+          <div key={title} className="rounded-xl bg-white p-6 md:p-8">
             <dt className="text-xl font-semibold">{title}</dt>
             <dd className="mt-2 text-lg leading-relaxed text-soft">{text}</dd>
           </div>
         ))}
       </dl>
-      <a href={DEMO_CASE_URL} className="btn btn-ink mt-10">
-        Ver qué incluye esta demo
-      </a>
+      <Button href={DEMO_CASE_URL} className="mt-10">Ver qué incluye esta demo</Button>
     </div>
   );
 }
